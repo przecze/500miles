@@ -1,0 +1,139 @@
+<html style="height: 100%; margin: 0; padding: 0; box-sizing: border-box;">
+<head>
+  <title>Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+  <style>
+  /* Style the label text */
+  .label {
+    color: red;
+    background-color: transparent;
+    font-size: 32px;
+    text-shadow: 2px 2px 2px #000;
+    white-space: nowrap;
+  }
+  /* Make the map fill the full window */
+  #mapid {
+    width: 100%;
+    height: 100%;
+  }
+  /* Make body and html fill full window */
+  body, html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  #title {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    color: white;
+    text-shadow: 2px 2px 2px #000;
+    z-index: 1000;
+  }
+  #about {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 60px;
+    color: black;
+    text-shadow: 2px 2px 2px #000;
+    cursor: pointer;
+    z-index: 1000;
+  }
+  </style>
+</head>
+<body>
+  <div id="mapid"></div>
+  <div id="title">How far the proclaimers would walk</div>
+  <div id="about" data-toggle="modal" data-target="#infoModal"><i class="bi bi-info-circle"></i></div>
+    <!-- Modal -->
+  <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="infoModalLabel">About This Map</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          This is a placeholder for the About information.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+  <script>
+  function calculatePoint(latitude, longitude, distance) {
+    var earthRadiusKm = 6371.01; // Radius of the Earth in kilometers
+    var distanceKm = distance / 1000; // Convert distance to kilometers
+
+    // Convert lat and lon to radians
+    var lat1 = latitude * Math.PI / 180;
+    var lon1 = longitude * Math.PI / 180;
+
+    // Calculate new position
+    var lat2 = lat1;
+    var lon2 = lon1 + distanceKm / (earthRadiusKm * Math.cos(lat1)); // Account for the earth's curvature
+
+    // Convert back to degrees
+    lat2 = lat2 * 180 / Math.PI;
+    lon2 = lon2 * 180 / Math.PI;
+
+    return [lat2, lon2];
+  }
+
+  fetch('https://ipapi.co/json/')
+    .then(response => response.json())
+    .then(data => {
+      var map = L.map('mapid').setView([data.latitude, data.longitude], 5);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      var circle1 = L.circle([data.latitude, data.longitude], {
+        color: 'red',
+        fillColor: '#f03',
+        fillOpacity: 0, // No fill
+        radius: 500 * 1609.34 // Convert miles to meters
+      }).addTo(map);
+
+      var circle2 = L.circle([data.latitude, data.longitude], {
+        color: 'red',
+        fillColor: '#f03',
+        fillOpacity: 0, // No fill
+        radius: 1000 * 1609.34 // Convert miles to meters
+      }).addTo(map);
+
+      var lineEndPoint = calculatePoint(data.latitude, data.longitude, 1000 * 1609.34);
+      var line = L.polyline([[data.latitude, data.longitude], lineEndPoint], { color: 'red' }).addTo(map);
+      var label500 = L.marker(calculatePoint(data.latitude, data.longitude, 200 * 1609.34), {
+        icon: L.divIcon({
+          className: 'label', // Assign the CSS class
+          html: '500 miles'
+        })
+      }).addTo(map);
+
+      var label1000 = L.marker(calculatePoint(data.latitude, data.longitude, 700 * 1609.34), {
+        icon: L.divIcon({
+          className: 'label', // Assign the CSS class
+          html: '500 more'
+        })
+      }).addTo(map);
+
+    });
+  </script>
+</body>
+</html>
+
+

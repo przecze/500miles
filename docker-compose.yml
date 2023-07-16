@@ -1,0 +1,15 @@
+version: '3'
+services:
+  miles_web:
+    image: nginx:latest
+    volumes:
+      - ./public:/usr/share/nginx/html:ro
+    environment:
+      VIRTUAL_HOST: 500miles.janczechowski.com
+      LETSENCRYPT_HOST: 500miles.janczechowski.com
+    networks:
+      - nginx-proxy
+
+networks:
+  nginx-proxy:
+    external: true
