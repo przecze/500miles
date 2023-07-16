@@ -1,9 +1,15 @@
 <html style="height: 100%; margin: 0; padding: 0; box-sizing: border-box;">
 <head>
-  <title>Map</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <title>500 Miles</title>
+  <link
+    rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN"
+    crossorigin="anonymous"
+  >
   <style>
   /* Style the label text */
   .label {
@@ -34,6 +40,16 @@
     text-shadow: 2px 2px 2px #000;
     z-index: 1000;
   }
+  #bottom {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    color: white;
+    text-shadow: 2px 2px 2px #000;
+    z-index: 1000;
+  }
   #about {
     position: absolute;
     top: 10px;
@@ -48,23 +64,21 @@
 </head>
 <body>
   <div id="mapid"></div>
-  <div id="title">How far the proclaimers would walk</div>
-  <div id="about" data-toggle="modal" data-target="#infoModal"><i class="bi bi-info-circle"></i></div>
+  <div id="title">How far the Proclaimers would walk</div>
+  <div id="bottom">To fall down at your door</div>
+  <div id="about" data-bs-toggle="modal" data-bs-target="#infoModal"><i class="bi bi-info-circle"></i></div>
     <!-- Modal -->
   <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="infoModalLabel">About This Map</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
         <div class="modal-body">
           This is a placeholder for the About information.
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
@@ -72,6 +86,7 @@
 
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/5.1.1/marked.min.js" integrity="sha512-geNSPsVaubOv19D7VZY9lJH7MNdRkIq84doaoubf6zknjXsyBQ77XQbqiHX89Mg3e+67E16huocEGUlR4Pgjtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
   function calculatePoint(latitude, longitude, distance) {
     var earthRadiusKm = 6371.01; // Radius of the Earth in kilometers
@@ -91,6 +106,15 @@
 
     return [lat2, lon2];
   }
+  fetch('about.md')
+    .then(response => response.text())
+    .then(text => {
+        // Convert the Markdown to HTML
+        var html = marked.parse(text);
+
+        // Insert the HTML into the modal
+        document.querySelector('.modal-body').innerHTML = html;
+    });
 
   fetch('https://ipapi.co/json/')
     .then(response => response.json())
