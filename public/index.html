@@ -48,13 +48,19 @@ Now you know. This is a joke website inspired by the song &quot;I'm Gonna Be (50
     text-shadow: 2px 2px 2px #000;
     z-index: 1000;
   }
-  #bottom {
+  #title2 {
     position: absolute;
-    bottom: 10px;
+    bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 40px;
     color: white;
+    text-shadow: 2px 2px 2px #000;
+    z-index: 1000;
+  }
+  #city_tiles {
+    font-size: 20;
+    color: blue;
     text-shadow: 2px 2px 2px #000;
     z-index: 1000;
   }
@@ -76,8 +82,8 @@ Now you know. This is a joke website inspired by the song &quot;I'm Gonna Be (50
 <body>
   <div id="mapid"></div>
   <div id="title">How far the Proclaimers would walk</div>
-  <div id="bottom">To fall down at your door</div>
   <div id="about" data-bs-toggle="modal" data-bs-target="#infoModal"><i class="bi bi-info-circle"></i></div>
+  <div id="title2">To fall down at your door<div id="city_tiles"/></div>
     <!-- Modal -->
   <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -117,6 +123,42 @@ Now you know. This is a joke website inspired by the song &quot;I'm Gonna Be (50
 
     return [lat2, lon2];
   }
+  function createMap(data) {
+    console.log(data);
+    var map = L.map('mapid').setView([data.latitude, data.longitude], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    var circle1 = L.circle([data.latitude, data.longitude], {
+      color: 'red',
+      fillColor: '#f03',
+      fillOpacity: 0, // No fill
+      radius: 500 * 1609.34 // Convert miles to meters
+    }).addTo(map);
+    var circle2 = L.circle([data.latitude, data.longitude], {
+      color: 'red',
+      fillColor: '#f03',
+      fillOpacity: 0, // No fill
+      radius: 1000 * 1609.34 // Convert miles to meters
+    }).addTo(map);
+
+    var lineEndPoint = calculatePoint(data.latitude, data.longitude, 1000 * 1609.34);
+    var line = L.polyline([[data.latitude, data.longitude], lineEndPoint], { color: 'red' }).addTo(map);
+    var label500 = L.marker(calculatePoint(data.latitude, data.longitude, 200 * 1609.34), {
+      icon: L.divIcon({
+        className: 'label', // Assign the CSS class
+        html: '500 miles'
+      })
+    }).addTo(map);
+
+    var label1000 = L.marker(calculatePoint(data.latitude, data.longitude, 700 * 1609.34), {
+      icon: L.divIcon({
+        className: 'label', // Assign the CSS class
+        html: '500 more'
+      })
+    }).addTo(map);
+  }
+
   fetch('about.md')
     .then(response => response.text())
     .then(text => {
@@ -127,46 +169,50 @@ Now you know. This is a joke website inspired by the song &quot;I'm Gonna Be (50
         document.querySelector('.modal-body').innerHTML = html;
     });
 
-  fetch('https://ipapi.co/json/')
-    .then(response => response.json())
-    .then(data => {
-      var map = L.map('mapid').setView([data.latitude, data.longitude], 5);
+  const city = decodeURIComponent(window.location.pathname.substring(1).toLowerCase());
+  if (city) {
+    fetch('/cities.json')
+      .then(response => response.json())
+      .then(cities => {
+        if (city in cities) {
+          // Use city coordinates as the center of the map
+          const cityCoordinates = cities[city];
+          createMap({latitude: cityCoordinates[1], longitude: cityCoordinates[0]});
+        } else {
+          fetchIP();
+        }
+      });
+  } else {
+    fetchIP();
+  }
+  function fetchIP() {
+    fetch('https://ipapi.co/json/')
+      .then(response => response.json())
+      .then(data => {createMap(data); });
+  }
+  function createCityTiles() {
+    fetch('/cities.txt')
+      .then(response => response.text())
+      .then(text => {
+        let cities = text.split('\n');
+        // Randomly select four cities
+        let selectedCities = [];
+        for (let i = 0; i < 4; i++) {
+          let index = Math.floor(Math.random() * cities.length);
+          selectedCities.push(cities[index]);
+          cities.splice(index, 1);  // Remove the selected city to avoid duplicates
+        }
+        // Create HTML elements for the selected cities
+        let cityTilesHtml = selectedCities.map(city => `
+          <a href="/${city}" class="btn btn-primary" style="margin: 10px;">${city}</a>
+        `).join('');
+        cityTilesHtml = 'Try other locations!<br>' + cityTilesHtml;
+        // Add the city tiles to the page
+        document.getElementById('city_tiles').innerHTML = cityTilesHtml;
+      });
+  }
+  createCityTiles();
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(map);
-
-      var circle1 = L.circle([data.latitude, data.longitude], {
-        color: 'red',
-        fillColor: '#f03',
-        fillOpacity: 0, // No fill
-        radius: 500 * 1609.34 // Convert miles to meters
-      }).addTo(map);
-
-      var circle2 = L.circle([data.latitude, data.longitude], {
-        color: 'red',
-        fillColor: '#f03',
-        fillOpacity: 0, // No fill
-        radius: 1000 * 1609.34 // Convert miles to meters
-      }).addTo(map);
-
-      var lineEndPoint = calculatePoint(data.latitude, data.longitude, 1000 * 1609.34);
-      var line = L.polyline([[data.latitude, data.longitude], lineEndPoint], { color: 'red' }).addTo(map);
-      var label500 = L.marker(calculatePoint(data.latitude, data.longitude, 200 * 1609.34), {
-        icon: L.divIcon({
-          className: 'label', // Assign the CSS class
-          html: '500 miles'
-        })
-      }).addTo(map);
-
-      var label1000 = L.marker(calculatePoint(data.latitude, data.longitude, 700 * 1609.34), {
-        icon: L.divIcon({
-          className: 'label', // Assign the CSS class
-          html: '500 more'
-        })
-      }).addTo(map);
-
-    });
   </script>
 </body>
 </html>

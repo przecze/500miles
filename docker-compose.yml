@@ -4,6 +4,7 @@ services:
     image: nginx:latest
     volumes:
       - ./public:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     environment:
       VIRTUAL_HOST: 500miles.janczechowski.com
       LETSENCRYPT_HOST: 500miles.janczechowski.com
