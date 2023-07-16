@@ -1,5 +1,5 @@
 This is a joke website inspired by the song "I'm Gonna Be (500 Miles)" by The Proclaimers.  
-Have you ever wondered what exactly walking 500 miles and 500 more would entail in your case?  
+Have you ever wondered what exactly walking 500 miles (and 500 more) would entail in your case?  
 Now you know.  
 
 Created by [Jan Czechowski](https://janczechowski.com).
