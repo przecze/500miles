@@ -144,14 +144,14 @@ Now you know. This is a joke website inspired by the song &quot;I'm Gonna Be (50
 
     var lineEndPoint = calculatePoint(data.latitude, data.longitude, 1000 * 1609.34);
     var line = L.polyline([[data.latitude, data.longitude], lineEndPoint], { color: 'red' }).addTo(map);
-    var label500 = L.marker(calculatePoint(data.latitude, data.longitude, 200 * 1609.34), {
+    var label500 = L.marker(calculatePoint(data.latitude, data.longitude, 80 * 1609.34), {
       icon: L.divIcon({
         className: 'label', // Assign the CSS class
         html: '500 miles'
       })
     }).addTo(map);
 
-    var label1000 = L.marker(calculatePoint(data.latitude, data.longitude, 700 * 1609.34), {
+    var label1000 = L.marker(calculatePoint(data.latitude, data.longitude, 580 * 1609.34), {
       icon: L.divIcon({
         className: 'label', // Assign the CSS class
         html: '500 more'
