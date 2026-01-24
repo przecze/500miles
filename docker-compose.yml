@@ -10,6 +10,7 @@ services:
       LETSENCRYPT_HOST: 500miles.fyi
     networks:
       - nginx-proxy
+    restart: always
 
 networks:
   nginx-proxy:
