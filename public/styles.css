@@ -78,3 +78,7 @@ body, html {
 .city-btn {
   margin: 10px;
 }
+
+.spotify-embed {
+  border-radius: 12px;
+}

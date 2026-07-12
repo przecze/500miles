@@ -57,13 +57,13 @@ fetch('about.md')
   .then(response => response.text())
   .then(text => {
       // Convert the Markdown to HTML
-      var html = marked.parse(text);
+      var html = marked.parse(text, { mangle: false, headerIds: false });
 
       // Insert the HTML into the modal
       document.querySelector('.modal-body').innerHTML = html;
   });
 
-const city = decodeURIComponent(window.location.pathname.substring(1).toLowerCase());
+const city = decodeURIComponent(window.location.pathname.substring(1).toLowerCase()).replace(/-/g, ' ');
 if (city) {
   fetch('/cities.json')
     .then(response => response.json())
