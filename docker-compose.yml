@@ -1,7 +1,7 @@
 version: '3'
 services:
   miles_web:
-    image: nginx:1.31.0-alpine
+    image: nginx:1.31.11-alpine
     entrypoint: ["/bin/sh", "/usr/share/nginx/html/entrypoint.sh"]
     volumes:
       - ./public:/usr/share/nginx/html:ro
